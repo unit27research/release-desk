@@ -1,6 +1,6 @@
 # Release Desk
 
-Release Desk is a small local Rails app for reviewing whether a public release candidate is actually ready to leave the desk.
+Release Desk is a small local Rails app for reviewing whether a public release candidate is structured enough for human release review.
 
 It is built around a simple Unit27 posture: proof before claim, boundary before scale, review before release.
 
@@ -100,8 +100,8 @@ The seeded demo uses a synthetic repo release review. It includes:
 
 The sample is for local inspection only. It contains no real client, employer, school, family, or private data.
 
-## Release Boundary
+## Standing Boundary
 
-Before public release, review `RELEASE_CHECKLIST.md`.
+Release Desk is a local review aid. It can organize claims, artifacts, notes, and gates, but it does not decide whether a release should happen.
 
-No remote repo creation, push, deploy, or public post should happen until the checklist is complete and explicit release approval has been recorded.
+For this repository's own release checklist, see `RELEASE_CHECKLIST.md`.
