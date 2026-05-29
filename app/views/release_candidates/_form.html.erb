@@ -1,0 +1,42 @@
+<%= form_with model: release_candidate, class: "desk-form" do |form| %>
+  <% if release_candidate.errors.any? %>
+    <div class="form-errors">
+      <strong><%= pluralize(release_candidate.errors.count, "issue") %> blocked this release review.</strong>
+      <ul>
+        <% release_candidate.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>
+    Title
+    <%= form.text_field :title, required: true %>
+  </label>
+
+  <label>
+    Summary
+    <%= form.text_area :summary, rows: 3, required: true %>
+  </label>
+
+  <label>
+    Release scope
+    <%= form.text_field :release_scope, required: true %>
+  </label>
+
+  <label>
+    Status
+    <%= form.select :status, [ "reviewing", "blocked", "ready" ] %>
+  </label>
+
+  <label>
+    Boundary note
+    <%= form.text_area :boundary_note, rows: 4, required: true %>
+  </label>
+
+  <div class="form-actions">
+    <%= form.submit release_candidate.persisted? ? "Save release review" : "Create release review" %>
+    <%= link_to "Back to desk", release_candidates_path, class: "action-link" %>
+  </div>
+<% end %>

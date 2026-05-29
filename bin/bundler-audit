@@ -1,0 +1,10 @@
+#!/usr/bin/env ruby
+require_relative "../config/boot"
+require "bundler/audit/cli"
+
+if ARGV.empty? || ARGV.include?("check")
+  ARGV.concat %w[ --config config/bundler-audit.yml ] unless ARGV.include?("--config")
+  ARGV.concat %w[ --database tmp/ruby-advisory-db ] unless ARGV.include?("--database")
+end
+
+Bundler::Audit::CLI.start

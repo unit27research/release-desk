@@ -1,0 +1,128 @@
+<main class="desk-shell">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">LOCAL_RELEASE_REVIEW // SYNTHETIC_DEMO</p>
+      <h1>Release Desk</h1>
+      <p class="lead">
+        A local review surface for checking whether a public release has claims, artifacts, boundary notes, and approval gates in one place.
+      </p>
+    </div>
+    <div class="hero-panel">
+      <span>Start Here</span>
+      <strong>Review before release</strong>
+      <p>Open the demo review, inspect the claim and artifact records, then close only the gates that are actually resolved.</p>
+      <div class="hero-actions">
+        <% if @primary_release_candidate.present? %>
+          <%= link_to "Open demo review", release_candidate_path(@primary_release_candidate), class: "action-link primary" %>
+        <% end %>
+        <%= link_to "Create new review", new_release_candidate_path, class: "action-link secondary" %>
+      </div>
+    </div>
+  </section>
+
+  <section class="workflow-panel" aria-label="Release Desk workflow">
+    <div>
+      <span>Start here</span>
+      <strong>Create or open a release review</strong>
+      <p>Use one review per repo, post, package, or public artifact you are preparing to release.</p>
+    </div>
+    <div>
+      <span>Add the inputs</span>
+      <strong>Claims, artifacts, gates, notes</strong>
+      <p>Put public wording under claims, evidence records under artifacts, blockers under gates, and caveats under notes.</p>
+    </div>
+    <div>
+      <span>Read the state</span>
+      <strong>Open gates keep it on the desk</strong>
+      <p>The release state stays in review until required gates are closed and boundary notes remain visible.</p>
+    </div>
+  </section>
+
+  <header class="queue-header">
+    <div>
+      <p class="eyebrow">Review Queue</p>
+      <h2>Release candidates on the desk</h2>
+    </div>
+    <%= link_to "New Review", new_release_candidate_path, class: "action-link secondary" %>
+  </header>
+
+  <section class="candidate-grid" aria-label="Release candidates">
+    <% @release_candidates.each do |candidate| %>
+      <article class="candidate-card">
+        <header class="candidate-header">
+          <div>
+            <p class="eyebrow"><%= candidate.status.upcase %></p>
+            <h2><%= candidate.title %></h2>
+          </div>
+          <div class="status-panel <%= candidate.ready_for_release? ? "ready" : "review" %>">
+            <span class="status-label">Release State</span>
+            <strong class="status-value"><%= candidate.release_state_label %></strong>
+          </div>
+        </header>
+
+        <nav class="record-actions" aria-label="Release review actions">
+          <%= link_to "Open review desk", release_candidate_path(candidate), class: "action-link primary" %>
+          <%= link_to "Edit frame", edit_release_candidate_path(candidate), class: "action-link secondary" %>
+        </nav>
+
+        <p class="summary"><%= candidate.summary %></p>
+        <p class="boundary"><%= candidate.boundary_note %></p>
+
+        <div class="facts">
+          <div>
+            <span>Scope</span>
+            <strong><%= candidate.release_scope %></strong>
+          </div>
+          <div>
+            <span>Risk Summary</span>
+            <strong><%= candidate.risk_summary %></strong>
+          </div>
+        </div>
+
+        <div class="desk-columns">
+          <section>
+            <h3>Claims Being Released</h3>
+            <% candidate.claims.each do |claim| %>
+              <div class="mini-record">
+                <p><%= claim.text %></p>
+                <small><%= claim.boundary_status %> / <%= claim.risk_level %> / <%= claim.supported_scope %></small>
+              </div>
+            <% end %>
+          </section>
+
+          <section>
+            <h3>Supporting Artifacts</h3>
+            <% candidate.artifact_manifests.each do |manifest| %>
+              <div class="mini-record">
+                <p><%= manifest.name %></p>
+                <small><%= manifest.manifest_path %> / <%= manifest.hash_summary %></small>
+              </div>
+            <% end %>
+          </section>
+
+          <section>
+            <h3>Release Gates</h3>
+            <ol class="checklist">
+              <% candidate.checklist_items.each do |item| %>
+                <li>
+                  <span><%= item.label %></span>
+                  <small><%= item.required? ? "required" : "optional" %> / <%= item.status %></small>
+                </li>
+              <% end %>
+            </ol>
+          </section>
+
+          <section>
+            <h3>Boundary Notes</h3>
+            <% candidate.review_notes.each do |note| %>
+              <div class="mini-record">
+                <p><%= note.body %></p>
+                <small><%= note.category %></small>
+              </div>
+            <% end %>
+          </section>
+        </div>
+      </article>
+    <% end %>
+  </section>
+</main>

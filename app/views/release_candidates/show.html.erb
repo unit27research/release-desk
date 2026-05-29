@@ -1,0 +1,291 @@
+<main class="desk-shell">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">LOCAL_RELEASE_REVIEW // EDITABLE</p>
+      <h1>Review Workbench</h1>
+      <p class="lead">
+        Start with the public claim, attach the evidence record, preserve the boundary note, then resolve the release gates.
+      </p>
+    </div>
+    <div class="hero-panel">
+      <span>Current Review</span>
+      <strong><%= @release_candidate.release_state_label %></strong>
+      <p>Inputs stay editable below. An open required gate keeps this release candidate on the desk.</p>
+      <%= link_to "All reviews", release_candidates_path, class: "action-link secondary" %>
+      <%= link_to "Edit release frame", edit_release_candidate_path(@release_candidate), class: "action-link secondary" %>
+      <%= button_to "Delete release review", release_candidate_path(@release_candidate), method: :delete, class: "danger-button" %>
+    </div>
+  </section>
+
+  <article class="candidate-card">
+    <header class="candidate-header">
+      <div>
+        <p class="eyebrow"><%= @release_candidate.status.upcase %></p>
+        <h2><%= @release_candidate.title %></h2>
+      </div>
+      <div class="status-panel <%= @release_candidate.ready_for_release? ? "ready" : "review" %>">
+        <span class="status-label">Release State</span>
+        <strong class="status-value"><%= @release_candidate.release_state_label %></strong>
+      </div>
+    </header>
+
+    <p class="summary"><%= @release_candidate.summary %></p>
+    <p class="boundary"><%= @release_candidate.boundary_note %></p>
+
+    <div class="facts">
+      <div>
+        <span>Scope</span>
+        <strong><%= @release_candidate.release_scope %></strong>
+      </div>
+      <div>
+        <span>Risk Summary</span>
+        <strong><%= @release_candidate.risk_summary %></strong>
+      </div>
+    </div>
+
+    <section class="input-map" aria-label="Input map">
+      <h3>Input Map</h3>
+      <div>
+        <p><strong>01 Claims</strong> Put the public wording under claims.</p>
+        <p><strong>02 Artifacts</strong> Put screenshots, files, hashes, or demo outputs under supporting artifacts.</p>
+        <p><strong>03 Notes</strong> Put caveats, limits, and unresolved concerns under boundary notes.</p>
+        <p><strong>04 Gates</strong> Put required checks and release approvals under release gates.</p>
+      </div>
+    </section>
+
+    <div class="desk-columns editable">
+      <section>
+        <h3>Claims Being Released</h3>
+        <p class="section-help">Public wording that needs evidence boundaries before release.</p>
+        <% @release_candidate.claims.each do |claim| %>
+          <div class="mini-record review-record">
+            <p><%= claim.text %></p>
+            <small><%= claim.boundary_status %> / <%= claim.risk_level %> / <%= claim.supported_scope %></small>
+
+            <details class="edit-panel">
+              <summary>Edit claim</summary>
+              <%= form_with model: [ @release_candidate, claim ], class: "record-form" do |form| %>
+                <label>
+                  Claim text
+                  <%= form.text_area :text, rows: 3, required: true %>
+                </label>
+                <label>
+                  Supported scope
+                  <%= form.text_field :supported_scope, required: true %>
+                </label>
+                <div class="inline-fields">
+                  <label>
+                    Boundary status
+                    <%= form.select :boundary_status, [ "unchecked", "bounded", "overextended" ] %>
+                  </label>
+                  <label>
+                    Risk level
+                    <%= form.select :risk_level, [ "low", "medium", "high" ] %>
+                  </label>
+                </div>
+                <div class="form-actions compact">
+                  <%= form.submit "Save claim" %>
+                </div>
+              <% end %>
+              <%= button_to "Remove claim", release_candidate_claim_path(@release_candidate, claim), method: :delete, class: "text-button danger" %>
+            </details>
+          </div>
+        <% end %>
+
+        <details class="add-panel">
+          <summary>Add claim</summary>
+          <%= form_with model: [ @release_candidate, Claim.new ], class: "record-form" do |form| %>
+            <label>
+              New claim text
+              <%= form.text_area :text, rows: 3, required: true, placeholder: "Claim being released" %>
+            </label>
+            <label>
+              Supported scope
+              <%= form.text_field :supported_scope, required: true, placeholder: "Supported scope" %>
+            </label>
+            <div class="inline-fields">
+              <label>
+                Boundary status
+                <%= form.select :boundary_status, [ "unchecked", "bounded", "overextended" ] %>
+              </label>
+              <label>
+                Risk level
+                <%= form.select :risk_level, [ "low", "medium", "high" ], selected: "medium" %>
+              </label>
+            </div>
+            <%= form.submit "Add claim" %>
+          <% end %>
+        </details>
+      </section>
+
+      <section>
+        <h3>Supporting Artifacts</h3>
+        <p class="section-help">Local records that support, but do not prove beyond their scope.</p>
+        <% @release_candidate.artifact_manifests.each do |manifest| %>
+          <div class="mini-record review-record">
+            <p><%= manifest.name %></p>
+            <small><%= manifest.manifest_path %> / <%= manifest.hash_summary %> / <%= pluralize(manifest.artifact_count, "artifact") %></small>
+            <p class="record-note"><%= manifest.limitations %></p>
+
+            <details class="edit-panel">
+              <summary>Edit artifact</summary>
+              <%= form_with model: [ @release_candidate, manifest ], class: "record-form" do |form| %>
+                <label>
+                  Artifact name
+                  <%= form.text_field :name, required: true %>
+                </label>
+                <label>
+                  Manifest path
+                  <%= form.text_field :manifest_path, required: true %>
+                </label>
+                <label>
+                  Artifact count
+                  <%= form.number_field :artifact_count, min: 0, required: true %>
+                </label>
+                <label>
+                  Hash summary
+                  <%= form.text_field :hash_summary, required: true %>
+                </label>
+                <label>
+                  Limitations
+                  <%= form.text_area :limitations, rows: 3, required: true %>
+                </label>
+                <div class="form-actions compact">
+                  <%= form.submit "Save artifact" %>
+                </div>
+              <% end %>
+              <%= button_to "Remove artifact", release_candidate_artifact_manifest_path(@release_candidate, manifest), method: :delete, class: "text-button danger" %>
+            </details>
+          </div>
+        <% end %>
+
+        <details class="add-panel">
+          <summary>Add artifact</summary>
+          <%= form_with model: [ @release_candidate, ArtifactManifest.new ], class: "record-form" do |form| %>
+            <label>
+              Artifact name
+              <%= form.text_field :name, required: true, placeholder: "Artifact label" %>
+            </label>
+            <label>
+              Manifest path
+              <%= form.text_field :manifest_path, required: true, placeholder: "Local path or manifest reference" %>
+            </label>
+            <label>
+              Artifact count
+              <%= form.number_field :artifact_count, min: 0, value: 1, required: true %>
+            </label>
+            <label>
+              Hash summary
+              <%= form.text_field :hash_summary, required: true, placeholder: "Hash or identity summary" %>
+            </label>
+            <label>
+              Limitations
+              <%= form.text_area :limitations, rows: 3, required: true, placeholder: "What this artifact does not prove" %>
+            </label>
+            <%= form.submit "Add artifact" %>
+          <% end %>
+        </details>
+      </section>
+
+      <section>
+        <h3>Release Gates</h3>
+        <p class="section-help">Checks that must be open or done before this leaves the desk.</p>
+        <% @release_candidate.checklist_items.each do |item| %>
+          <div class="mini-record review-record gate-record <%= item.done? ? "done" : "open" %>">
+            <p><%= item.label %></p>
+            <small><%= item.required? ? "required" : "optional" %> / <%= item.status %></small>
+
+            <details class="edit-panel">
+              <summary>Edit gate</summary>
+              <%= form_with model: [ @release_candidate, item ], class: "record-form" do |form| %>
+                <label>
+                  Gate label
+                  <%= form.text_field :label, required: true %>
+                </label>
+                <div class="inline-fields">
+                  <label>
+                    Gate status
+                    <%= form.select :status, [ "open", "done" ] %>
+                  </label>
+                  <label class="check-label">
+                    <%= form.check_box :required %>
+                    Required
+                  </label>
+                </div>
+                <div class="form-actions compact">
+                  <%= form.submit "Save gate" %>
+                </div>
+              <% end %>
+              <%= button_to "Remove gate", release_candidate_checklist_item_path(@release_candidate, item), method: :delete, class: "text-button danger" %>
+            </details>
+          </div>
+        <% end %>
+
+        <details class="add-panel">
+          <summary>Add gate</summary>
+          <%= form_with model: [ @release_candidate, ChecklistItem.new(required: true) ], class: "record-form" do |form| %>
+            <label>
+              New gate label
+              <%= form.text_field :label, required: true, placeholder: "Release gate" %>
+            </label>
+            <div class="inline-fields">
+              <label>
+                Gate status
+                <%= form.select :status, [ "open", "done" ] %>
+              </label>
+              <label class="check-label">
+                <%= form.check_box :required, checked: true %>
+                Required
+              </label>
+            </div>
+            <%= form.submit "Add gate" %>
+          <% end %>
+        </details>
+      </section>
+
+      <section>
+        <h3>Boundary Notes</h3>
+        <p class="section-help">Limits and caveats that should remain attached to the release.</p>
+        <% @release_candidate.review_notes.each do |note| %>
+          <div class="mini-record review-record">
+            <p><%= note.body %></p>
+            <small><%= note.category %></small>
+
+            <details class="edit-panel">
+              <summary>Edit note</summary>
+              <%= form_with model: [ @release_candidate, note ], class: "record-form" do |form| %>
+                <label>
+                  Note category
+                  <%= form.text_field :category, required: true %>
+                </label>
+                <label>
+                  Note body
+                  <%= form.text_area :body, rows: 4, required: true %>
+                </label>
+                <div class="form-actions compact">
+                  <%= form.submit "Save note" %>
+                </div>
+              <% end %>
+              <%= button_to "Remove note", release_candidate_review_note_path(@release_candidate, note), method: :delete, class: "text-button danger" %>
+            </details>
+          </div>
+        <% end %>
+
+        <details class="add-panel">
+          <summary>Add boundary note</summary>
+          <%= form_with model: [ @release_candidate, ReviewNote.new(category: "boundary") ], class: "record-form" do |form| %>
+            <label>
+              Note category
+              <%= form.text_field :category, required: true, value: "boundary" %>
+            </label>
+            <label>
+              Note body
+              <%= form.text_area :body, rows: 4, required: true, placeholder: "Boundary or unresolved release note" %>
+            </label>
+            <%= form.submit "Add note" %>
+          <% end %>
+        </details>
+      </section>
+    </div>
+  </article>
+</main>

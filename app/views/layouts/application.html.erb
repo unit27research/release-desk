@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Release Desk" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Release Desk">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app %>
+  </head>
+
+  <body>
+    <header class="app-header">
+      <%= link_to root_path, class: "brand-lockup" do %>
+        <span class="brand-mark">RD</span>
+        <span>
+          <strong>Release Desk</strong>
+          <small>Review before release</small>
+        </span>
+      <% end %>
+
+      <nav class="top-nav" aria-label="Primary navigation">
+        <%= link_to "Reviews", release_candidates_path %>
+        <%= link_to "New Review", new_release_candidate_path %>
+      </nav>
+    </header>
+
+    <% if notice.present? || alert.present? %>
+      <div class="flash <%= alert.present? ? "alert" : "notice" %>">
+        <%= notice || alert %>
+      </div>
+    <% end %>
+
+    <%= yield %>
+  </body>
+</html>
